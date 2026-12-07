@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Novo Pedido — Lancheria Cabral{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>Novo Pedido — Lançamento de Balcão</h1>
+
+    <form method="POST" action="{{ url_for('novo_pedido') }}" id="form-novo-pedido">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+
+        <div class="menu-grid">
+            {% for p in produtos %}
+            <div class="menu-item" data-id="{{ p['id_produto'] }}" data-preco="{{ '%.2f'|format(p['preco']) }}" data-nome="{{ p['nome'] }}">
+                <button type="button" class="btn-menu-select" aria-label="Adicionar {{ p['nome'] }}">
+                    <span class="menu-name">{{ p['nome'] }} — R$ {{ '%.2f'|format(p['preco'])|replace('.', ',') }}</span>
+                    <span class="qty-badge" id="badge-{{ p['id_produto'] }}" hidden>0x</span>
+                </button>
+                <div class="qty-controls" id="controls-{{ p['id_produto'] }}" hidden>
+                    <button type="button" class="btn-qty btn-minus" data-id="{{ p['id_produto'] }}" aria-label="Remover 1 {{ p['nome'] }}">-</button>
+                    <button type="button" class="btn-qty btn-plus" data-id="{{ p['id_produto'] }}" aria-label="Adicionar 1 {{ p['nome'] }}">+</button>
+                </div>
+                <input type="hidden" name="qtd_{{ p['id_produto'] }}" id="input-qtd-{{ p['id_produto'] }}" value="0">
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="order-bottom">
+            <div class="order-fields">
+                <div class="field">
+                    <label for="observacao">Observação do preparo (opcional):</label>
+                    <input type="text" id="observacao" name="observacao" placeholder="Ex: Sem cebola e maionese à parte">
+                </div>
+
+                <fieldset class="field">
+                    <legend>Forma de Pagamento:</legend>
+                    <div class="payment-group">
+                        {% for fp in ['Dinheiro', 'Pix', 'Cartao', 'Fiado'] %}
+                        <label class="payment-option">
+                            <input type="radio" name="forma_pagamento" value="{{ fp }}" {% if fp == 'Pix' %}checked{% endif %}>
+                            <span>{{ 'Cartão' if fp == 'Cartao' else fp }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                <div class="field" id="fiado-wrapper" hidden>
+                    <label for="nome_cliente_fiado">Nome do Cliente (obrigatório se Fiado):</label>
+                    <input type="text" id="nome_cliente_fiado" name="nome_cliente_fiado" placeholder="Digite o primeiro nome ou apelido">
+                </div>
+            </div>
+
+            <div class="order-summary">
+                <div id="resumo-itens" class="resumo-itens">Nenhum item selecionado</div>
+                <div class="resumo-total-row">
+                    <span>Total:</span>
+                    <strong id="valor-total-display">R$ 0,00</strong>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="btn-confirmar">
+                    Confirmar Pedido (R$ 0,00)
+                </button>
+            </div>
+        </div>
+    </form>
+</section>
+{% endblock %}

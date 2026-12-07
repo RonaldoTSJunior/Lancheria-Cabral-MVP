@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Entrar — Lancheria Cabral{% endblock %}
+
+{% block content %}
+<section class="card login-card">
+    <h1>Acesso ao Sistema</h1>
+    <p class="subtitle">Entre com seu perfil de operação ou gestor.</p>
+
+    <form method="POST" action="{{ url_for('login') }}" class="stack-form">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+
+        <div class="field">
+            <label for="username">Usuário</label>
+            <input type="text" id="username" name="username" required autocomplete="username" placeholder="balcao ou elson">
+        </div>
+
+        <div class="field">
+            <label for="password">Senha</label>
+            <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Digite sua senha">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+    </form>
+</section>
+{% endblock %}

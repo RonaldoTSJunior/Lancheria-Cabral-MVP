@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Lancheria Cabral{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">Lancheria Cabral</div>
+        {% if session.get('user') %}
+        <div class="topbar-user">
+            <span>{{ session['user']['nome'] }}</span>
+            <span class="sep">|</span>
+            <a href="{{ url_for('logout') }}" class="logout-link">Sair</a>
+        </div>
+        {% endif %}
+    </header>
+
+    {% if session.get('user') %}
+    <nav class="tabs" aria-label="Navegação principal">
+        <a href="{{ url_for('novo_pedido') }}" class="tab {% if request.endpoint == 'novo_pedido' %}active{% endif %}">
+            Novo Pedido
+        </a>
+        <a href="{{ url_for('cozinha') }}" class="tab {% if request.endpoint == 'cozinha' %}active{% endif %}">
+            Fila da Cozinha
+        </a>
+        {% if session['user']['perfil'] == 'gestor' %}
+        <a href="{{ url_for('estoque_caixa') }}" class="tab {% if request.endpoint == 'estoque_caixa' %}active{% endif %}">
+            Estoque e Caixa
+        </a>
+        {% endif %}
+    </nav>
+    {% endif %}
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-list" role="alert">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
