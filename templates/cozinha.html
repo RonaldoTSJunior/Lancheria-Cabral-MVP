@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Fila da Cozinha — Lancheria Cabral{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="kitchen-header">
+        <h1>Fila da Cozinha — Pedidos em Preparo (<span id="kitchen-count">{{ pedidos|length }}</span>)</h1>
+        <span class="live-indicator">Atualização automática ativa</span>
+    </div>
+
+    <div id="kitchen-list" class="kitchen-list" data-csrf="{{ session['csrf_token'] }}">
+        {% if pedidos %}
+            {% for p in pedidos %}
+            <article class="kitchen-card" data-id="{{ p['id_pedido'] }}">
+                <div class="kitchen-card-top">
+                    <span class="pedido-id">PEDIDO #{{ p['id_pedido'] }}</span>
+                    <span class="pedido-hora">{{ p['data_hora'][11:16] }}</span>
+                </div>
+                <div class="pedido-item">{{ p['quantidade'] }}x {{ p['produto_nome'] }}</div>
+                {% if p['observacao'] %}
+                <div class="pedido-obs" role="note">
+                    <span aria-hidden="true">!</span> OBSERVAÇÃO: {{ p['observacao'] }}
+                </div>
+                {% endif %}
+                <div class="status-badge">EM PREPARO</div>
+                <button type="button" class="btn btn-success btn-block btn-pronto" data-id="{{ p['id_pedido'] }}">
+                    Marcar como Pronto
+                </button>
+            </article>
+            {% endfor %}
+        {% else %}
+            <p class="empty-state" id="kitchen-empty">Nenhum pedido em preparo no momento.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

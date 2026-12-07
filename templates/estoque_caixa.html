@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Estoque e Caixa — Lancheria Cabral{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>Estoque e Caixa — Fechamento do Turno &amp; Alertas</h1>
+
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <span class="kpi-label">Dinheiro</span>
+            <strong class="kpi-value">R$ {{ '%.2f'|format(totais['Dinheiro'])|replace('.', ',') }}</strong>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label">Pix</span>
+            <strong class="kpi-value">R$ {{ '%.2f'|format(totais['Pix'])|replace('.', ',') }}</strong>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label">Cartão</span>
+            <strong class="kpi-value">R$ {{ '%.2f'|format(totais['Cartao'])|replace('.', ',') }}</strong>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label">Fiado</span>
+            <strong class="kpi-value">R$ {{ '%.2f'|format(totais['Fiado'])|replace('.', ',') }}</strong>
+        </div>
+        <div class="kpi-card kpi-total">
+            <span class="kpi-label">TOTAL DO TURNO</span>
+            <strong class="kpi-value">R$ {{ '%.2f'|format(total_geral)|replace('.', ',') }}</strong>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="panel">
+            <h2>Caderneta de Fiado (Vendas Pendentes)</h2>
+            {% if fiados %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Cliente / Apelido</th>
+                        <th>Data</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in fiados %}
+                    <tr>
+                        <td>{{ f['nome_cliente_fiado'] }}</td>
+                        <td>{{ f['data_pedido'] }}</td>
+                        <td>R$ {{ '%.2f'|format(f['total_pendente'])|replace('.', ',') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="table-footer">Total pendente: R$ {{ '%.2f'|format(total_fiado_pendente)|replace('.', ',') }}</p>
+            {% else %}
+            <p class="empty-state">Nenhuma venda fiada registrada.</p>
+            {% endif %}
+        </div>
+
+        <div class="panel">
+            <h2>Estoque Crítico de Insumos</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Insumo</th>
+                        <th>Saldo Atual</th>
+                        <th>Mínimo</th>
+                        <th>Situação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in insumos %}
+                    {% set baixo = i['quantidade_atual'] <= i['estoque_minimo'] %}
+                    <tr class="{% if baixo %}row-alert{% endif %}">
+                        <td>{{ i['nome'] }}</td>
+                        <td>{{ i['quantidade_atual'] }} {{ i['unidade'] }}</td>
+                        <td>{{ i['estoque_minimo'] }} {{ i['unidade'] }}</td>
+                        <td>
+                            {% if baixo %}
+                            <span class="badge-alert">! ESTOQUE BAIXO</span>
+                            {% else %}
+                            <span class="badge-ok">OK</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <form method="POST" action="{{ url_for('entrada_estoque') }}" class="inline-stock-form">
+                <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+                <label for="id_insumo">Entrada de Estoque:</label>
+                <div class="inline-row">
+                    <select id="id_insumo" name="id_insumo" required>
+                        {% for i in insumos %}
+                        <option value="{{ i['id_insumo'] }}">{{ i['nome'] }} ({{ i['unidade'] }})</option>
+                        {% endfor %}
+                    </select>
+                    <input type="number" name="quantidade" min="1" value="10" required aria-label="Quantidade de entrada">
+                    <button type="submit" class="btn btn-secondary">+ Entrada</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="export-row">
+        <a href="{{ url_for('exportar_csv') }}" class="btn btn-secondary">Exportar Resumo do Dia (CSV)</a>
+    </div>
+</section>
+{% endblock %}
