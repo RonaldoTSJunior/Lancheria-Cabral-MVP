@@ -101,6 +101,11 @@ def role_required(*roles):
     return decorator
 
 
+@app.route("/health", methods=["GET"])
+def health():
+    return jsonify({"status": "ok"}), 200
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -458,6 +463,8 @@ def exportar_csv():
     )
 
 
+# Garante que o banco e tabelas existam mesmo ao iniciar via Gunicorn
+init_db()
+
 if __name__ == "__main__":
-    init_db()
     app.run(host="0.0.0.0", port=5000, debug=app.config["DEBUG"])
