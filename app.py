@@ -385,6 +385,35 @@ def entrada_estoque():
     return redirect(url_for("estoque_caixa"))
 
 
+@app.route("/fiado/receber", methods=["POST"])
+@login_required
+@role_required("gestor")
+def receber_fiado():
+    validate_csrf()
+    nome_cliente = (request.form.get("nome_cliente") or "").strip()
+    data_pedido = (request.form.get("data_pedido") or "").strip()
+    if not nome_cliente or not data_pedido:
+        flash("Dados inválidos para baixa de fiado.", "error")
+        return redirect(url_for("estoque_caixa"))
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        """
+        UPDATE Pedido
+        SET forma_pagamento = 'Dinheiro', nome_cliente_fiado = NULL
+        WHERE forma_pagamento = 'Fiado'
+          AND nome_cliente_fiado = ?
+          AND date(data_hora) = ?;
+        """,
+        (nome_cliente, data_pedido),
+    )
+    conn.commit()
+    conn.close()
+    flash(f"Pagamento de {nome_cliente} recebido e baixado da caderneta!", "success")
+    return redirect(url_for("estoque_caixa"))
+
+
 @app.route("/estoque-caixa/exportar-csv", methods=["GET"])
 @login_required
 @role_required("gestor")
