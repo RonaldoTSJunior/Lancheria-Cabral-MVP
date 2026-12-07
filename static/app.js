@@ -82,6 +82,19 @@
                 fiadoInput.required = isFiado;
             });
         });
+
+        const btnLimpar = document.getElementById("btn-limpar-pedido");
+        if (btnLimpar) {
+            btnLimpar.addEventListener("click", () => {
+                items.forEach((item) => {
+                    const input = document.getElementById("input-qtd-" + item.dataset.id);
+                    input.value = "0";
+                });
+                const obsInput = document.getElementById("observacao");
+                if (obsInput) obsInput.value = "";
+                updateSummary();
+            });
+        }
     }
 
     // --- Tela 2: Fila da Cozinha ---

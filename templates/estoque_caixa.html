@@ -38,6 +38,7 @@
                         <th>Cliente / Apelido</th>
                         <th>Data</th>
                         <th>Valor</th>
+                        <th>Ação</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -46,6 +47,14 @@
                         <td>{{ f['nome_cliente_fiado'] }}</td>
                         <td>{{ f['data_pedido'] }}</td>
                         <td>R$ {{ '%.2f'|format(f['total_pendente'])|replace('.', ',') }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('receber_fiado') }}" style="margin:0;">
+                                <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+                                <input type="hidden" name="nome_cliente" value="{{ f['nome_cliente_fiado'] }}">
+                                <input type="hidden" name="data_pedido" value="{{ f['data_pedido'] }}">
+                                <button type="submit" class="btn btn-secondary" style="min-height: 36px; padding: 6px 12px; font-size: 0.85rem;">Receber</button>
+                            </form>
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
